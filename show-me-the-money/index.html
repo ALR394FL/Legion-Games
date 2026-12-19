@@ -7,23 +7,204 @@
     <style>
         :root { --primary: #0a2540; --secondary: #d4af37; --light: #0f172a; --dark: #fff; }
         * { box-sizing: border-box; }
-        body { font-family: 'Arial Black', Arial, sans-serif; background-color: var(--light); color: var(--dark); margin: 0; padding: 10px; min-height: 100vh; display: flex; flex-direction: column; }
-        .header-panel { display: flex; flex-direction: column; background: #1e293b; padding: 10px 20px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); gap: 10px; }
-        .header-top, .header-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; width: 100%; }
-        h1 { color: #fff; margin: 0; font-size: 24px; letter-spacing: 1px; }
-        .setup-panel { display: flex; align-items: center; gap: 10px; }
-        input, button, select { padding: 8px 12px; font-size: 16px; border-radius: 5px; border: 1px solid #475569; }
-        input { background: #334155; color: #fff; width: 100px; }
-        select { background: #334155; color: #fff; font-weight: bold; cursor: pointer; }
-        button { background-color: var(--secondary); color: #000; cursor: pointer; border: none; font-weight: bold; }
+        body { font-family: 'Arial Black', Arial, sans-serif; background-color: var(--light); color: var(--dark); margin: 0; padding: 10px; min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+        
+        /* Compact Single-Line Header with right clearance for the top-right tab */
+        .header-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            padding: 10px 62px 10px 20px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            gap: 12px;
+        }
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        h1 { color: #fff; margin: 0; font-size: 22px; letter-spacing: 1px; }
+        .game-badge {
+            background: #0f172a;
+            border: 1px solid #d4af37;
+            color: #94a3b8;
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        .game-badge span {
+            color: #ffea00;
+            margin-left: 5px;
+        }
+        .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-right: 12px; }
+        
+        input, button, select { padding: 8px 12px; font-size: 15px; border-radius: 5px; border: 1px solid #475569; }
+        input { background: #334155; color: #fff; width: 100%; font-family: inherit; }
+        select { background: #334155; color: #fff; font-weight: bold; cursor: pointer; width: 100%; font-family: inherit; }
+        button { background-color: var(--secondary); color: #000; cursor: pointer; border: none; font-weight: bold; transition: background-color 0.2s ease, transform 0.1s ease; }
         button:hover { background-color: #f1c40f; }
         button:disabled { background-color: #475569; color: #94a3b8; cursor: not-allowed; }
-        .stats-row { display: flex; gap: 20px; }
-        .stat-item { font-size: 18px; color: #94a3b8; }
-        .stat-item span { color: #22c55e; font-weight: bold; margin-left: 5px; }
-        .controls { display: flex; gap: 10px; }
-        #drawBtn { background-color: #22c55e; color: white; font-size: 18px; padding: 8px 25px; }
+        #drawBtn { background-color: #22c55e; color: white; font-size: 16px; padding: 8px 22px; }
         #drawBtn:hover { background-color: #16a34a; }
+
+        /* 2-Step Confirmation State */
+        .btn-confirm-pending {
+            background-color: #f97316 !important;
+            color: #fff !important;
+            box-shadow: 0 0 12px rgba(249, 115, 22, 0.85);
+        }
+
+        /* Top-Right Corner Slide-Out Config Drawer & Tab */
+        .config-drawer {
+            position: fixed;
+            top: 10px;
+            right: 0;
+            width: 310px;
+            background: #1e293b;
+            border: 2px solid #d4af37;
+            border-right: none;
+            border-radius: 10px 0 0 10px;
+            padding: 18px;
+            box-shadow: -8px 10px 30px rgba(0, 0, 0, 0.85);
+            z-index: 200;
+            transform: translateX(100%);
+            transition: transform 0.28s ease;
+        }
+        .config-drawer.open {
+            transform: translateX(0);
+        }
+        .config-tab-btn {
+            position: absolute;
+            left: -46px;
+            top: 0;
+            width: 46px;
+            padding: 14px 8px;
+            background: #1e293b;
+            color: #d4af37;
+            border: 2px solid #d4af37;
+            border-right: none;
+            border-radius: 8px 0 0 8px;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 14px;
+            letter-spacing: 1px;
+            box-shadow: -4px 4px 12px rgba(0,0,0,0.5);
+        }
+        .config-tab-btn:hover {
+            background: #334155;
+            color: #ffea00;
+        }
+        .config-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #475569;
+            padding-bottom: 8px;
+            margin-bottom: 14px;
+            color: #d4af37;
+            font-size: 16px;
+        }
+        .config-section {
+            margin-bottom: 16px;
+        }
+        .config-section-title {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        .payout-card {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            color: #94a3b8;
+        }
+        .stat-item span {
+            color: #22c55e;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .counter-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 6px;
+            padding: 8px 12px;
+        }
+        .counter-label {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        .reset-counter-btn {
+            background-color: #475569;
+            color: #fff;
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+        .reset-counter-btn:hover {
+            background-color: #ef4444;
+            color: #fff;
+        }
+        .field-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .field-row label {
+            color: #e2e8f0;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .field-row input {
+            width: 95px;
+            text-align: right;
+        }
+        .field-row select {
+            width: 165px;
+            font-size: 13px;
+            padding: 7px 8px;
+        }
+        .splits-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .split-box {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            text-align: center;
+        }
+        .split-box label {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        .split-box input {
+            text-align: center;
+            padding: 6px 4px;
+        }
+
+        /* Card Grid */
         .grid-container { display: grid; grid-template-columns: 70px repeat(13, 1fr); gap: 6px; flex-grow: 1; background: #1e293b; padding: 10px; border-radius: 8px; }
         .grid-header { font-weight: bold; color: #94a3b8; font-size: 20px; display: flex; align-items: center; justify-content: center; background: #334155; border-radius: 6px; }
         .row-label { font-size: 40px; font-weight: bold; display: flex; align-items: center; justify-content: center; background: #334155; border-radius: 6px; }
@@ -45,92 +226,217 @@
           from { box-shadow: 0 0 15px #d4af37, 0 8px 20px rgba(0,0,0,0.8); }
           to { box-shadow: 0 0 35px #ffea00, 0 12px 30px rgba(0,0,0,0.9); }
         }
-        @media (max-width: 768px) { body { overflow: auto; height: auto; } .header-panel { flex-direction: column; align-items: stretch; text-align: center; } .setup-panel, .stats-row, .controls { justify-content: center; } .grid-container { grid-template-columns: repeat(4, 1fr); gap: 10px; } .grid-header, .row-label { display: none; } .grid-cell { min-height: 90px; aspect-ratio: 2/3; } .card-slot .card-val { font-size: 22px; } .card-slot .card-suit { font-size: 26px; } }
-        .split-wrapper { position: relative; display: inline-block; }
-        #splitsDrawer {
-            position: absolute;
-            top: calc(100% + 8px);
-            left: 0;
-            background: #0f172a;
-            border: 2px solid #d4af37;
-            border-radius: 8px;
-            padding: 12px 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.85);
-            z-index: 100;
-            opacity: 0;
-            transform: translateY(-10px);
-            pointer-events: none;
-            transition: opacity 0.2s ease, transform 0.2s ease;
-            white-space: nowrap;
+        @media (max-width: 768px) {
+            body { overflow-y: auto; height: auto; }
+            .header-panel { flex-direction: column; align-items: stretch; text-align: center; padding: 10px 56px 10px 15px; }
+            .title-group, .controls { justify-content: center; margin-right: 0; }
+            .grid-container { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+            .grid-header, .row-label { display: none; }
+            .grid-cell { min-height: 90px; aspect-ratio: 2/3; }
+            .card-slot .card-val { font-size: 22px; }
+            .card-slot .card-suit { font-size: 26px; }
         }
-        #splitsDrawer.open {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
     </style>
 </head>
 <body>
+
 <div class="header-panel">
-    <div class="header-top">
+    <div class="title-group">
         <h1>SHOW ME THE MONEY</h1>
-        <div class="stats-row">
-            <div class="stat-item">Winner:<span id="statWinnerPool">$0.00</span></div>
-            <div class="stat-item">Post:<span id="statTotalPot">$0.00</span></div>
-            <div class="stat-item">Jackpot:<span id="statJackpotPool">$0.00</span></div>
-        </div>
-
+        <div class="game-badge">Game #<span id="gameCounterDisplay">0</span></div>
     </div>
-    <div class="header-bottom">
-        <div class="setup-panel" id="setupPanel">
-            <label for="ticketCount" style="color: #94a3b8; font-size: 16px;">Tickets:</label>
-            <input type="number" id="ticketCount" value="100" min="1">
+    <div class="controls">
+        <button id="startBtn" onclick="handleStartGameClick()">Start Game</button>
+        <button id="drawBtn" onclick="drawNextCard()" disabled>Draw Card</button>
+        <button id="fullscreenBtn" onclick="toggleFullscreen()" style="background-color: #3b82f6; color: white;">Full Screen</button>
+        <button id="resetBtn" onclick="handleResetBoardClick()" style="background-color: #475569; color: white;">Reset Board</button>
+        <button onclick="window.location.href='../index.html'" style="background-color: #ef4444; color: white;">⌂ Home</button>
+    </div>
+</div>
 
-        <div class="split-wrapper">
-            <button type="button" id="splitsToggleBtn" onclick="toggleSplitsDrawer()" style="background-color:#334155; color:#fff; border:1px solid #475569;">
-                Splits (70/20/10) ▾
-            </button>
-            <div id="splitsDrawer">
-                <label for="pctWinner" style="color:#94a3b8; font-size:15px;">Win%:</label>
-                <input type="number" id="pctWinner" value="70" min="0" max="100" style="width:65px;" oninput="updateSplit('pctWinner')">
-                <label for="pctPost" style="color:#94a3b8; font-size:15px;">Post%:</label>
-                <input type="number" id="pctPost" value="20" min="0" max="100" style="width:65px;" oninput="updateSplit('pctPost')">
-                <label for="pctJackpot" style="color:#94a3b8; font-size:15px;">Jackpot%:</label>
-                <input type="number" id="pctJackpot" value="10" min="0" max="100" style="width:65px; border-color:#22c55e;" oninput="updateSplit('pctJackpot')">
-                <button type="button" onclick="toggleSplitsDrawer()" style="padding:6px 10px; font-size:14px;">Done</button>
-            </div>
+<!-- Top-Right Corner Slide-Out Config Drawer & Tab -->
+<div class="config-drawer" id="configDrawer">
+    <button type="button" class="config-tab-btn" id="configTabBtn" onclick="toggleConfigDrawer()">⚙ CONFIG</button>
+    
+    <div class="config-header">
+        <span>GAME CONFIG & POT</span>
+        <button type="button" onclick="toggleConfigDrawer()" style="background:transparent; color:#94a3b8; padding:2px 6px; font-size:16px;">✕</button>
+    </div>
+
+    <div class="config-section">
+        <div class="config-section-title">Payout Pools</div>
+        <div class="payout-card">
+            <div class="stat-item">Winner:<span id="statWinnerPool">$0</span></div>
+            <div class="stat-item">Post:<span id="statTotalPot">$0</span></div>
+            <div class="stat-item">Jackpot:<span id="statJackpotPool">$0</span></div>
         </div>
+    </div>
 
-            <select id="audioToggle">
+    <div class="config-section" id="setupPanel">
+        <div class="config-section-title">Setup & Splits</div>
+        <div class="field-row">
+            <label for="audioToggle">Voice Call:</label>
+            <select id="audioToggle" onchange="saveGameState()">
                 <option value="tts" selected>Text to Speech</option>
                 <option value="file">Prerecorded Audio</option>
             </select>
-            <button onclick="startGame()">Start Game</button>
         </div>
 
-        <div class="controls">
-            <button id="drawBtn" onclick="drawNextCard()" disabled>Draw Card</button>
-            <button id="fullscreenBtn" onclick="toggleFullscreen()" style="background-color: #3b82f6; color: white;">Full Screen</button>
-            <button id="resetBtn" onclick="resetBoard()" style="background-color: #475569; color: white;">Reset</button>
-            <button onclick="window.location.href='../index.html'" style="background-color: #ef4444; color: white;">&#8962; Home</button>
+        <div class="field-row">
+            <label for="ticketCount">Tickets Sold:</label>
+            <input type="number" id="ticketCount" value="100" min="1">
+        </div>
+
+        <div class="config-section-title" id="splitsHeaderLabel" style="margin-top:12px;">Splits (70/20/10)</div>
+        <div class="splits-grid">
+            <div class="split-box">
+                <label for="pctWinner">Win %</label>
+                <input type="number" id="pctWinner" value="70" min="0" max="100" oninput="updateSplit('pctWinner')">
+            </div>
+            <div class="split-box">
+                <label for="pctPost">Post %</label>
+                <input type="number" id="pctPost" value="20" min="0" max="100" oninput="updateSplit('pctPost')">
+            </div>
+            <div class="split-box">
+                <label for="pctJackpot">Jackpot %</label>
+                <input type="number" id="pctJackpot" value="10" min="0" max="100" style="border-color:#22c55e;" oninput="updateSplit('pctJackpot')">
+            </div>
+        </div>
+    </div>
+
+    <div class="config-section" style="margin-bottom:0;">
+        <div class="config-section-title">Session Counter</div>
+        <div class="counter-row">
+            <div class="counter-label">Reset Game #</div>
+            <button type="button" id="resetCounterBtn" class="reset-counter-btn" onclick="handleResetCounterClick()">Reset Counter</button>
         </div>
     </div>
 </div>
+
 <div class="grid-container" id="matrixBoard"></div>
+
 <script>
     let deck = [], lastDrawnCard = null, audioValue = null, audioSuit = null;
+    let gameActive = false;
+    let gameCount = parseInt(localStorage.getItem('showMeTheMoneyGameCount')) || 0;
     const suits = [{ name:'Spades', icon:'♠', code:'s', class:'black' }, { name:'Hearts', icon:'♥', code:'h', class:'red' }, { name:'Diamonds', icon:'♦', code:'d', class:'red' }, { name:'Clubs', icon:'♣', code:'c', class:'black' }];
     const values = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
     const speechNames = { 'J': 'Jack', 'Q': 'Queen', 'K': 'King', 'A': 'Ace' };
 
-        // --- UNIFIED FULLSCREEN TOGGLE ENGINE ---
+    // --- 2-STEP INTERLOCK & COOLDOWN STATE ---
+    let lastStartTime = 0;
+    const START_COOLDOWN_MS = 3000;
+    const CONFIRM_TIMEOUT_MS = 4000;
+    let startConfirmTimer = null;
+    let resetBoardConfirmTimer = null;
+    let resetCounterConfirmTimer = null;
+
+    function clearStartConfirm() {
+        if (startConfirmTimer) {
+            clearTimeout(startConfirmTimer);
+            startConfirmTimer = null;
+        }
+        const btn = document.getElementById('startBtn');
+        if (btn) {
+            btn.classList.remove('btn-confirm-pending');
+            btn.innerText = gameActive ? 'New Game' : 'Start Game';
+        }
+    }
+
+    function handleStartGameClick() {
+        const now = Date.now();
+        if (now - lastStartTime < START_COOLDOWN_MS) {
+            return; // Ignore accidental double-tap right after starting
+        }
+
+        const btn = document.getElementById('startBtn');
+
+        // If a game is already active, require a 2nd tap within 4 seconds
+        if (gameActive && !btn.classList.contains('btn-confirm-pending')) {
+            btn.classList.add('btn-confirm-pending');
+            btn.innerText = 'Confirm New Game?';
+            startConfirmTimer = setTimeout(clearStartConfirm, CONFIRM_TIMEOUT_MS);
+            return;
+        }
+
+        clearStartConfirm();
+        lastStartTime = now;
+        startGame();
+    }
+
+    function clearResetBoardConfirm() {
+        if (resetBoardConfirmTimer) {
+            clearTimeout(resetBoardConfirmTimer);
+            resetBoardConfirmTimer = null;
+        }
+        const btn = document.getElementById('resetBtn');
+        if (btn) {
+            btn.classList.remove('btn-confirm-pending');
+            btn.innerText = 'Reset Board';
+        }
+    }
+
+    function handleResetBoardClick() {
+        const btn = document.getElementById('resetBtn');
+        if (gameActive && !btn.classList.contains('btn-confirm-pending')) {
+            btn.classList.add('btn-confirm-pending');
+            btn.innerText = 'Confirm Reset?';
+            resetBoardConfirmTimer = setTimeout(clearResetBoardConfirm, CONFIRM_TIMEOUT_MS);
+            return;
+        }
+        clearResetBoardConfirm();
+        resetBoard();
+    }
+
+    function clearResetCounterConfirm() {
+        if (resetCounterConfirmTimer) {
+            clearTimeout(resetCounterConfirmTimer);
+            resetCounterConfirmTimer = null;
+        }
+        const btn = document.getElementById('resetCounterBtn');
+        if (btn) {
+            btn.classList.remove('btn-confirm-pending');
+            btn.innerText = 'Reset Counter';
+        }
+    }
+
+    function handleResetCounterClick() {
+        const btn = document.getElementById('resetCounterBtn');
+        if (gameCount > 0 && !btn.classList.contains('btn-confirm-pending')) {
+            btn.classList.add('btn-confirm-pending');
+            btn.innerText = 'Confirm Reset?';
+            resetCounterConfirmTimer = setTimeout(clearResetCounterConfirm, CONFIRM_TIMEOUT_MS);
+            return;
+        }
+        clearResetCounterConfirm();
+        resetGameCounter();
+    }
+
+    function updateGameCounterDisplay() {
+        document.getElementById('gameCounterDisplay').innerText = gameCount;
+    }
+
+    function resetGameCounter() {
+        gameCount = 0;
+        localStorage.setItem('showMeTheMoneyGameCount', gameCount);
+        updateGameCounterDisplay();
+    }
+
+    // --- SLIDE-OUT CONFIG DRAWER ---
+    function toggleConfigDrawer() {
+        document.getElementById('configDrawer').classList.toggle('open');
+    }
+
+    document.addEventListener('click', (e) => {
+        const drawer = document.getElementById('configDrawer');
+        if (drawer && drawer.classList.contains('open') && !drawer.contains(e.target)) {
+            drawer.classList.remove('open');
+        }
+    });
+
+    // --- UNIFIED FULLSCREEN TOGGLE ENGINE ---
     function toggleFullscreen() {
         if (!document.fullscreenElement) {
-            // Request full screen on the document body to expand everything cleanly
             document.documentElement.requestFullscreen().then(() => {
                 document.getElementById('fullscreenBtn').innerText = "Exit Full Screen";
                 document.getElementById('fullscreenBtn').style.backgroundColor = "#ef4444";
@@ -138,7 +444,6 @@
                 console.error(`Error enabling fullscreen: ${err.message}`);
             });
         } else {
-            // Exit fullscreen if already active
             document.exitFullscreen().then(() => {
                 document.getElementById('fullscreenBtn').innerText = "Full Screen";
                 document.getElementById('fullscreenBtn').style.backgroundColor = "#3b82f6";
@@ -146,7 +451,6 @@
         }
     }
 
-    // Optional: Listen for the escape key to reset the button text/color automatically
     document.addEventListener('fullscreenchange', () => {
         const fsBtn = document.getElementById('fullscreenBtn');
         if (!document.fullscreenElement && fsBtn) {
@@ -171,8 +475,16 @@
         suits.forEach((suit, suitIndex) => { values.forEach((val, valIndex) => { deck.push({ val: val, suitIcon: suit.icon, suitName: suit.name, suitCode: suit.code, colorClass: suit.class, sIdx: suitIndex, vIdx: valIndex }); }); });
         for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
     }
+
     const splitFields = ['pctWinner', 'pctPost', 'pctJackpot'];
     let recentSplit = ['pctWinner', 'pctPost'];
+
+    function syncSplitButtonLabel() {
+        const w = document.getElementById('pctWinner').value || 0;
+        const p = document.getElementById('pctPost').value || 0;
+        const j = document.getElementById('pctJackpot').value || 0;
+        document.getElementById('splitsHeaderLabel').innerText = `Splits (${w}/${p}/${j})`;
+    }
 
     function updateSplit(changedId) {
         const el = document.getElementById(changedId);
@@ -200,6 +512,13 @@
 
     function startGame() {
         localStorage.removeItem('showMeTheMoneyState');
+        clearResetBoardConfirm();
+        
+        // Increment and persist game counter
+        gameCount += 1;
+        localStorage.setItem('showMeTheMoneyGameCount', gameCount);
+        updateGameCounterDisplay();
+
         const tickets = parseInt(document.getElementById('ticketCount').value) || 0;
         const totalSales = Math.round(tickets * 1);
 
@@ -209,7 +528,6 @@
             pctJackpot: (parseFloat(document.getElementById('pctJackpot').value) || 0) / 100
         };
 
-        // Identify which 2 splits were user-set and which 1 is the auto-remainder
         const autoId = splitFields.find(id => !recentSplit.includes(id));
         const dollars = {};
         let allocated = 0;
@@ -218,13 +536,11 @@
             if (pcts[id] <= 0 || totalSales <= 0) {
                 dollars[id] = 0;
             } else {
-                // Round to nearest whole dollar, minimum $1 if percentage > 0
                 dollars[id] = Math.max(1, Math.round(totalSales * pcts[id]));
             }
             allocated += dollars[id];
         });
 
-        // Assign exact remaining whole dollars to the 3rd pool so total always matches
         if (pcts[autoId] <= 0 || totalSales <= 0) {
             dollars[autoId] = 0;
         } else {
@@ -235,18 +551,19 @@
         document.getElementById('statTotalPot').innerText = `$${dollars.pctPost}`;
         document.getElementById('statJackpotPool').innerText = `$${dollars.pctJackpot}`;
 
+        gameActive = true;
         initDeck(); buildMatrixSkeleton();
         document.getElementById('drawBtn').disabled = false;
-        document.getElementById('setupPanel').style.opacity = "0.4";
+        document.getElementById('startBtn').innerText = 'New Game';
+        document.getElementById('setupPanel').style.opacity = "0.5";
+        document.getElementById('configDrawer').classList.remove('open');
         saveGameState();
     }
-
 
     async function triggerTTSFallback(card) {
         const spokenVal = speechNames[card.val] || card.val;
         const textToSpeak = `${spokenVal} of ${card.suitName}`;
 
-        // 1. Use Native Android TTS when running inside the Capacitor APK
         if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
             try {
                 await window.Capacitor.Plugins.TextToSpeech.stop();
@@ -263,7 +580,6 @@
             }
         }
 
-        // 2. Fallback to standard browser speech when testing on your laptop
         if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
             const fallback = new SpeechSynthesisUtterance(textToSpeak);
@@ -284,16 +600,16 @@
             audioValue.play().catch(() => { triggerTTSFallback(card); });
         }
     }
-    let lastDrawTime = 0;
-    const DRAW_COOLDOWN_MS = 3000; // Ignores any second click within 3.0 seconds
 
+    let lastDrawTime = 0;
+    const DRAW_COOLDOWN_MS = 3000;
 
     function drawNextCard() {
         const now = Date.now();
-         if (now - lastDrawTime < DRAW_COOLDOWN_MS) {
-           return; // Completely ignores and discards the accidental double-tap
-         }
-         lastDrawTime = now;
+        if (now - lastDrawTime < DRAW_COOLDOWN_MS) {
+            return;
+        }
+        lastDrawTime = now;
         if (deck.length === 0) { alert("Deck Empty!"); return; }
         const oldAlert = document.querySelector('.last-drawn-active');
         if (oldAlert) oldAlert.classList.remove('last-drawn-active');
@@ -310,9 +626,14 @@
 
     function resetBoard() {
         localStorage.removeItem('showMeTheMoneyState');
+        clearStartConfirm();
+        clearResetBoardConfirm();
+        gameActive = false;
         if (audioValue) audioValue.pause(); if (audioSuit) audioSuit.pause();
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        document.getElementById('drawBtn').disabled = true; document.getElementById('setupPanel').style.opacity = "1";
+        document.getElementById('drawBtn').disabled = true;
+        document.getElementById('startBtn').innerText = 'Start Game';
+        document.getElementById('setupPanel').style.opacity = "1";
         document.getElementById('statWinnerPool').innerText = "$0";
         document.getElementById('statTotalPot').innerText = "$0";
         document.getElementById('statJackpotPool').innerText = "$0";
@@ -322,7 +643,6 @@
 
     window.addEventListener('keydown', function(e) {
         if (e.code === 'Space' || e.keyCode === 32) {
-            // Ignore Spacebar if the user is currently typing inside an input box or dropdown
             const activeTag = document.activeElement ? document.activeElement.tagName : '';
             if (activeTag === 'INPUT' || activeTag === 'SELECT') {
                 return;
@@ -336,15 +656,16 @@
         }
     });
 
-    
     function saveGameState() {
         const state = {
             deck: deck,
             lastDrawnCard: lastDrawnCard,
+            gameActive: gameActive,
             winner: document.getElementById('statWinnerPool').innerText,
             post: document.getElementById('statTotalPot').innerText,
             jackpot: document.getElementById('statJackpotPool').innerText,
             tickets: document.getElementById('ticketCount').value,
+            audioMode: document.getElementById('audioToggle').value,
             pctWinner: document.getElementById('pctWinner').value,
             pctPost: document.getElementById('pctPost').value,
             pctJackpot: document.getElementById('pctJackpot').value,
@@ -363,6 +684,7 @@
     }
 
     function loadGameState() {
+        updateGameCounterDisplay();
         const saved = localStorage.getItem('showMeTheMoneyState');
         if (!saved) return false;
 
@@ -371,10 +693,12 @@
 
         deck = state.deck;
         lastDrawnCard = state.lastDrawnCard;
+        gameActive = state.gameActive !== undefined ? state.gameActive : true;
         if (state.winner) document.getElementById('statWinnerPool').innerText = state.winner;
         if (state.post) document.getElementById('statTotalPot').innerText = state.post;
         if (state.jackpot) document.getElementById('statJackpotPool').innerText = state.jackpot;
         if (state.tickets) document.getElementById('ticketCount').value = state.tickets;
+        if (state.audioMode) document.getElementById('audioToggle').value = state.audioMode;
         if (state.pctWinner !== undefined) document.getElementById('pctWinner').value = state.pctWinner;
         if (state.pctPost !== undefined) document.getElementById('pctPost').value = state.pctPost;
         if (state.pctJackpot !== undefined) document.getElementById('pctJackpot').value = state.pctJackpot;
@@ -397,35 +721,14 @@
         });
 
         document.getElementById('drawBtn').disabled = (deck.length === 0);
-        document.getElementById('setupPanel').style.opacity = "0.4";
+        document.getElementById('startBtn').innerText = gameActive ? 'New Game' : 'Start Game';
+        document.getElementById('setupPanel').style.opacity = gameActive ? "0.5" : "1";
         return true;
     }
-
 
     if (!loadGameState()) {
         buildMatrixSkeleton();
     }
-
-    function toggleSplitsDrawer() {
-        document.getElementById('splitsDrawer').classList.toggle('open');
-    }
-
-    // Close drawer automatically when clicking outside or pressing Start Game
-    document.addEventListener('click', (e) => {
-        const wrapper = document.querySelector('.split-wrapper');
-        const drawer = document.getElementById('splitsDrawer');
-        if (wrapper && drawer && !wrapper.contains(e.target)) {
-            drawer.classList.remove('open');
-        }
-    });
-
-    function syncSplitButtonLabel() {
-        const w = document.getElementById('pctWinner').value || 0;
-        const p = document.getElementById('pctPost').value || 0;
-        const j = document.getElementById('pctJackpot').value || 0;
-        document.getElementById('splitsToggleBtn').innerText = `Splits (${w}/${p}/${j}) ▾`;
-    }
-
 </script>
 </body>
 </html>
